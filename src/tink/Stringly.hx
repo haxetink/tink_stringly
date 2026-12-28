@@ -167,8 +167,13 @@ abstract Stringly(String) from String to String {
   @:to inline function toDate()
     return parseDate().sure();
 
-  public inline function parse<T>(f:Stringly->T)
-    return f.bind(this).catchExceptions();
+  public inline function parse<T>(f:Stringly->T):Outcome<T, Error>
+    return
+      #if cs // Haxe's C# closures don't see T and emit an undefined `(T)` cast
+        cast Error.catchExceptions(() -> (f(this) : Any));
+      #else
+        f.bind(this).catchExceptions();
+      #end
       
   @:from static inline function ofBool(b:Bool):Stringly
     return if (b) 'true' else 'false';
